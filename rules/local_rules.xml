@@ -1,0 +1,23 @@
+<!--
+  Custom Wazuh rule: successful SSH brute force
+  Author: Rudy San Juan
+  Location on the Wazuh server: /var/ossec/etc/rules/local_rules.xml
+
+  Fires when an SSH login succeeds (rule 5715) within 120 seconds of a
+  failed SSH login (rule 5760) from the same source IP.
+
+  Known false positive: a legitimate user who mistypes a password once and
+  then logs in will also trigger this rule. Outside a lab, add frequency="3"
+  to require several failures, or exclude trusted admin IPs with a CDB list.
+-->
+<group name="local,sshd,brute_force,">
+  <rule id="100100" level="12" timeframe="120">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>5760</if_matched_sid>
+    <same_srcip />
+    <description>SSH brute force SUCCEEDED: login after failed attempts from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
